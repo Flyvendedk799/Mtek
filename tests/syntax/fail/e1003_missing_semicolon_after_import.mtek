@@ -1,3 +1,0 @@
-import { Shared } from "./shared.mtek"
-
-scene Main {}

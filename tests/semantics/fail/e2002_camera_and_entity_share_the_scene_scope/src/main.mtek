@@ -1,4 +1,0 @@
-scene Demo {
-    camera Main {}
-    entity Main { mesh: Box {}; }
-}

@@ -1,5 +1,0 @@
-[project]
-name = "interaction-11"
-language = "0.1"
-entry = "src/main.mtek"
-scene = "Demo"

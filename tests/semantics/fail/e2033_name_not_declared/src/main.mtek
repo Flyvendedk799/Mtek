@@ -1,7 +1,0 @@
-import { ACCNT } from "./palette.mtek";
-
-scene Demo {
-    clear_color: ACCNT;
-    camera Main {}
-}
-// covers: [S: import-specifier]

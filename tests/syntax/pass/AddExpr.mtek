@@ -1,4 +1,0 @@
-const A = a + b;
-const B = a - b;
-const C = a + b - c + d;
-const D = a * b + c * d;

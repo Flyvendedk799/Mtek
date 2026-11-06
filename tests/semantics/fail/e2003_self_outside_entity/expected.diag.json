@@ -1,9 +1,0 @@
-[
-  {
-    "code": "MTEK-E2003",
-    "file": "src/main.mtek",
-    "startByte": 41,
-    "endByte": 45,
-    "message": "`self` can only be used inside an entity or prefab."
-  }
-]

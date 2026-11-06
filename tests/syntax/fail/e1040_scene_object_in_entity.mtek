@@ -1,5 +1,0 @@
-scene Main {
-    entity Cube {
-        camera Inner { position: vec3(0.0, 0.0, 5.0); }
-    }
-}

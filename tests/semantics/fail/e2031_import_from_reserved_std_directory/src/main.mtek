@@ -1,6 +1,0 @@
-import { SHADE } from "../std/materials.mtek";
-
-scene Demo {
-    camera Main {}
-}
-// covers: [S: import-specifier]

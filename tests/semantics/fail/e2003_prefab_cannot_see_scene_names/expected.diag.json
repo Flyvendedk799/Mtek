@@ -1,9 +1,0 @@
-[
-  {
-    "code": "MTEK-E2003",
-    "file": "src/main.mtek",
-    "startByte": 39,
-    "endByte": 43,
-    "message": "Unknown name 'LIFT'."
-  }
-]

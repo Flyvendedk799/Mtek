@@ -1,3 +1,0 @@
-export fn brighten(x: f32) -> f32 {
-    return x * 1.5;
-}

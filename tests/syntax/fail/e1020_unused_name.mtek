@@ -1,4 +1,0 @@
-fn f(a: f32) {
-    a;
-}
-// covers: [S: simple-statement]

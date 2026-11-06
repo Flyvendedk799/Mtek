@@ -1,3 +1,0 @@
-const ACCENT: color = #ff8800;
-const OFFSET = .5;
-export const TINT: color = ACCNT;

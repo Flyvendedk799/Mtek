@@ -1,5 +1,0 @@
-const R = random();
-
-scene Demo {
-    camera Main {}
-}

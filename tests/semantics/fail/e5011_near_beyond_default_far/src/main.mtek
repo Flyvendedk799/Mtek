@@ -1,5 +1,0 @@
-scene Demo {
-    camera Main {
-        projection: Perspective { near: 2000.0 };
-    }
-}

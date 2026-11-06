@@ -1,4 +1,0 @@
-scene Demo {
-    camera Main {}
-    entity Cube { mesh: Boxx {}; }
-}

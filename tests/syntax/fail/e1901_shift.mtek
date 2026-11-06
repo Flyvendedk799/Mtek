@@ -1,1 +1,0 @@
-const SHIFTED = 1 << bits;

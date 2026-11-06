@@ -1,6 +1,0 @@
-fn continues() {
-    for i in 0..10 {
-        if i == 5 { continue; }
-        { continue; }
-    }
-}

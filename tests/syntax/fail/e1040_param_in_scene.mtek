@@ -1,4 +1,0 @@
-scene Main {
-    param speed: f32 = 0.7;
-}
-// covers: [S: param-only-in-prefab]

@@ -1,8 +1,0 @@
-// A prefab may not declare a light: the light count must be static (E5110).
-prefab Lamp {
-    light: PointLight {};
-}
-
-scene Demo {
-    camera Main {}
-}

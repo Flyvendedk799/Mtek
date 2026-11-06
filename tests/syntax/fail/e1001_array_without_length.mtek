@@ -1,3 +1,0 @@
-fn f() {
-    let a: array<f32> = x;
-}

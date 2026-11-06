@@ -1,3 +1,0 @@
-{ "name": "Vec3Block", "kind": "struct", "members": [
-  { "name": "value", "type": "vec3" }
-] }

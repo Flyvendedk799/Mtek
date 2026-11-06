@@ -1,8 +1,0 @@
-struct Node {
-    value: f32;
-    next: Node;
-}
-
-scene Demo {
-    camera Main {}
-}

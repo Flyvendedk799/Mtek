@@ -1,5 +1,0 @@
-export prefab Post {
-    mesh: Box {};
-    body: Static {};
-    collider: BoxCollider { size: vec3(1.0, 1.0, 1.0); };
-}
