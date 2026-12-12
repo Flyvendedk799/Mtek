@@ -7,7 +7,9 @@
   "scripts": {
     "lint": "eslint .",
     "test:unit": "vitest run",
+    "precoverage": "node scripts/prepare-examples.mjs",
     "coverage": "node src/cli.ts",
+    "pregenerate": "node scripts/prepare-examples.mjs",
     "generate": "node src/cli.ts --write"
   },
   "devDependencies": {

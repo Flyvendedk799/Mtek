@@ -5,14 +5,13 @@ import {join,resolve} from "node:path";
 import {build} from "esbuild";
 import {parseGlb,encodeGlb,addDemoClips,proportionVariant,writeRetargetedClips,footProfile} from "./glb.mjs";
 const here=import.meta.dirname,repo=resolve(here,"../.."),digest=bytes=>createHash("sha256").update(bytes).digest("hex");
-export async function prepareComposition(){
+export async function prepareComposition(cli = join(repo,"target/debug",process.platform==="win32"?"mtek.exe":"mtek")){
   const provenance=JSON.parse(await readFile(join(repo,"benchmarks/runtime/animation/assets/provenance.json"),"utf8")),expected=provenance.models.find(m=>m.model==="CesiumMan").files["CesiumMan.glb"],original=await readFile(join(repo,"benchmarks/runtime/animation/assets/CesiumMan/CesiumMan.glb"));
   if(original.length!==expected.bytes||digest(original)!==expected.sha256)throw new Error("Pinned CesiumMan changed");
   const source=parseGlb(original);addDemoClips(source);const target=proportionVariant(source);
   const sourceBytes=encodeGlb(source),targetSeed=encodeGlb(target.glb),seedModels=join(here,"seed/models"),models=join(here,"scene/models");
   await mkdir(seedModels,{recursive:true});await mkdir(models,{recursive:true});await mkdir(join(here,".out"),{recursive:true});
   await writeFile(join(seedModels,"Source.glb"),sourceBytes);await writeFile(join(seedModels,"LongLegs.glb"),targetSeed);
-  const cli=join(repo,"target/debug",process.platform==="win32"?"mtek.exe":"mtek");
   execFileSync(cli,["build","--mode","test","--out",join(here,".out/seed"),join(here,"seed")],{cwd:repo,stdio:"inherit",windowsHide:true});
   const seed=JSON.parse(await readFile(join(here,".out/seed/program.manifest.json"),"utf8")),skins=seed.meshes.filter(m=>m.kind==="asset").map(m=>m.skin),sourceSkin=skins.find(s=>s.nodes.some(n=>n.name==="Skeleton_torso_joint_1"&&Math.abs(n.translation[2]-.6789999)<.001)),targetSkin=skins.find(s=>s!==sourceSkin);
   if(!sourceSkin||!targetSkin)throw new Error("Cannot identify compiled source/target bind frames");
