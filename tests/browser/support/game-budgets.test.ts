@@ -9,7 +9,7 @@ import { REPO_ROOT } from "./environment.ts";
 interface GameBudgets {
   frameProblems(evidence: unknown): string[];
   missingBudgets(examples: string[], size?: Record<string, unknown>): string[];
-  budgets: { size: Record<string, unknown> };
+  budgets: { size: Record<string, unknown>; frame: { minFrames: number; maxP95Ms: number } };
 }
 const script = (await import(pathToFileURL(join(REPO_ROOT, "scripts", "game-budgets.mjs")).href)) as GameBudgets;
 
@@ -50,6 +50,26 @@ describe("game-budgets frames", () => {
   it("rejects too few frames and a p95 over budget", () => {
     expect(script.frameProblems(evidence(radeon, { ...run, frames: 10 }))).toEqual([expect.stringContaining("frames <")]);
     expect(script.frameProblems(evidence(radeon, { ...run, p95Ms: 40 }))).toEqual([expect.stringContaining("p95")]);
+  });
+
+  it("accepts exactly the configured minimum frame count and maximum p95", () => {
+    const { minFrames, maxP95Ms } = script.budgets.frame;
+    expect(script.frameProblems(evidence(radeon, { ...run, frames: minFrames, p95Ms: maxP95Ms }))).toEqual([]);
+  });
+
+  it.each([null, "600", true, 600.5, 0, Number.MAX_SAFE_INTEGER + 1])("rejects an invalid frame count %s", (frames) => {
+    expect(script.frameProblems(evidence(radeon, { ...run, frames }))).toEqual([expect.stringContaining("frame count")]);
+  });
+
+  it.each([null, "9", true, 0, -1, Infinity, NaN])("rejects an invalid p95 %s", (p95Ms) => {
+    expect(script.frameProblems(evidence(radeon, { ...run, p95Ms }))).toEqual([expect.stringContaining("p95 must")]);
+  });
+
+  it("rejects missing samples and malformed collection/record shapes without throwing", () => {
+    const base = { format: "mtek-frame-evidence/1", adapter: radeon };
+    expect(script.frameProblems(base)).toEqual(["no example was measured"]);
+    expect(script.frameProblems({ ...base, examples: [run] })).toEqual([expect.stringContaining("examples must be an object")]);
+    expect(script.frameProblems({ ...base, examples: { "lane-runner": null } })).toEqual([expect.stringContaining("invalid measurement record")]);
   });
 });
 
