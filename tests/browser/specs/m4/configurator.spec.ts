@@ -243,12 +243,19 @@ test.describe("the material configurator (M4-10)", () => {
     const bytes = new Map<string, string>();
     const sizes = [[320, 240], [480, 240], [240, 480], [200, 200], [400, 300], [96, 72], [320, 240]] as const;
     const seatPixels = new Map<string, number>();
+    // Depth and render target are resize-owned. The white texture and the three
+    // scene-lighting fallback textures (shadow, GGX and BRDF) remain live.
+    const expectedLiveTextures = 2 + 1 + 3;
+    const textureCounts: Record<string, number> = {};
     for (const [width, height] of sizes) {
       await setCanvasCssSize(page, width, height);
       await step(page, 2);
       const pixels = await captureOrThrow(page);
       expect(await canvasBackingSize(page)).toEqual({ width, height });
       const label = `${String(width)}x${String(height)}`;
+      const liveTextures = (await status(page)).counters["liveTextures"] ?? -1;
+      expect(liveTextures, `${label}: live texture footprint after resize`).toBe(expectedLiveTextures);
+      textureCounts[label] = liveTextures;
       const small = width * height < 20000;
       const comparison = expectMatches(
         { label, counters: {}, width: pixels.width, height: pixels.height, data: pixels.data, inputs: [] },
@@ -274,11 +281,18 @@ test.describe("the material configurator (M4-10)", () => {
     expect(after.state).toBe("running");
     expect(after.reported, "no runtime diagnostics").toEqual([]);
     expect(after.overlayText).toBeNull();
-    expect(after.counters["liveTextures"], "depth, render target and the built-in white texture").toBe(3);
     expect(after.counters["framesSkipped"]).toBe(0);
     expect(after.counters["pipelinesCreated"], "a resize creates no pipeline").toBe(3);
     testInfo.annotations.push({ type: "m4-configurator-resize", description: notes.join("; ") });
-    record["resize"] = { sizes: notes, counters: after.counters };
+    const disposed = await page.evaluate(() => {
+      const app = (window as unknown as {
+        __h: { app: { dispose(): void; debug: { counters(): Record<string, number> } } };
+      }).__h.app;
+      app.dispose();
+      return app.debug.counters();
+    });
+    expect(disposed["liveTextures"], "disposal releases render targets and lighting fallbacks").toBe(0);
+    record["resize"] = { sizes: notes, textureCounts, counters: after.counters, disposed };
   });
 
   test("a change of the pixel ratio resizes the backing store and the picture follows the oracle", async ({ page, gpu }, testInfo) => {
