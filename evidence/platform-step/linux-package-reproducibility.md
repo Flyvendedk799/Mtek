@@ -14,3 +14,7 @@ The baseline VSIX differed in the archive timestamps. The packaging wrapper pass
 From each clone, build runtime and inspector with `npm run build -w @mtek/runtime-web` and `npm run build -w @mtek/inspector`, then run `npm pack --workspaces=false --ignore-scripts --pack-destination <out>` in each respective package directory. Build the VSIX with `npm run package -w mtek-vscode -- --out <out>/mtek.vsix`. Compare SHA-256 and list/extract archive members. For the patched baseline hash, supply the recorded epoch if the checked-out commit is different.
 
 CLI archives, executable signing, installation in shipped editors, Windows/macOS packaging and public release remain outside this result.
+
+## Standalone CLI smoke (separate from archive reproducibility)
+
+The locally built Linux CLI from the same commit scaffolded a game, checked it and built an itch.io ZIP outside the Mtek checkout with Node and npm absent from PATH. The same project, including its generated project ID, produced the same 13 output files and byte-identical ZIP in two differently named directories; the observed ZIP SHA-256 was `af948f8a15bb493ea5fbc7019b5cfea06d6199c4e7ea3a9e5f4cb42869d7d884`. Each fresh scaffold has its own ID by design; compare the same source and ID when checking reproducibility. A malformed item produced `MTEK-E1001` with a failing exit, and restoring the source returned zero errors and warnings. This tests a local binary, not a distributed or signed CLI archive.
