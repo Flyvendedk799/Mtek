@@ -56,12 +56,26 @@ export function frameProblems(evidence, frame = budgets.frame) {
   if (![adapter.vendor, adapter.architecture, adapter.description].some((part) => typeof part === "string" && part.length > 0)) {
     problems.push("the adapter is not identified (vendor, architecture or description)");
   }
-  for (const [name, run] of Object.entries(evidence.examples ?? {})) {
-    if (run.failure !== null) problems.push(`${name}: the game failed to run (${String(run.failure).slice(0, 120)}): no evidence`);
-    else if (!(run.frames >= frame.minFrames)) problems.push(`${name}: ${run.frames} frames < ${frame.minFrames}`);
-    else if (!(run.p95Ms <= frame.maxP95Ms)) problems.push(`${name}: p95 ${run.p95Ms} ms > budget ${frame.maxP95Ms} ms`);
+  const examples = evidence.examples;
+  if (examples == null || (typeof examples === "object" && !Array.isArray(examples) && Object.keys(examples).length === 0)) {
+    return [...problems, "no example was measured"];
   }
-  if (Object.keys(evidence.examples ?? {}).length === 0) problems.push("no example was measured");
+  if (typeof examples !== "object" || Array.isArray(examples)) return [...problems, "examples must be an object keyed by example name"];
+  for (const [name, run] of Object.entries(examples)) {
+    if (run === null || typeof run !== "object" || Array.isArray(run)) {
+      problems.push(`${name}: invalid measurement record`);
+      continue;
+    }
+    if (run.failure !== null) {
+      problems.push(`${name}: the game failed to run (${String(run.failure).slice(0, 120)}): no evidence`);
+      continue;
+    }
+    // Do not let JavaScript coerce JSON nulls, strings or booleans into passing measurements.
+    if (!Number.isSafeInteger(run.frames) || run.frames < 1) problems.push(`${name}: frame count must be a positive safe integer`);
+    else if (run.frames < frame.minFrames) problems.push(`${name}: ${run.frames} frames < ${frame.minFrames}`);
+    if (!Number.isFinite(run.p95Ms) || run.p95Ms <= 0) problems.push(`${name}: p95 must be a finite positive number in milliseconds`);
+    else if (run.p95Ms > frame.maxP95Ms) problems.push(`${name}: p95 ${run.p95Ms} ms > budget ${frame.maxP95Ms} ms`);
+  }
   return problems;
 }
 
